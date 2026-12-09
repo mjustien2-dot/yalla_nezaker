@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يلا نذاكر - من الصفر للأسطورة</title>
+    <meta name="description" content="تطبيق يلا نذاكر - حول مذاكرتك للعبة ممتعة من الصفر حتى مستوى الأسطورة في جميع المواد واللغات">
+    <meta name="theme-color" content="#10b981">
+    <!-- Google Search Console Verification Tag -->
+    <meta name="google-site-verification" content="KCCev7BMdV1wABR0Ru0mG-8ugsptrjWWiUHEVZA31vI" />
+    <!-- Lightweight Inline SVG Owl Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2310b981'/><text x='50' y='68' font-size='62' text-anchor='middle'>🦉</text></svg>">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f7f9fc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-en {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+        .btn-3d {
+            transition: all 0.1s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+        }
+        .btn-3d:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatBounce 2.2s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== 1. ONBOARDING / SETUP SCREEN ==================== -->
+    <div id="onboarding-screen" class="fixed inset-0 bg-slate-50 z-50 overflow-y-auto">
+        <div class="max-w-2xl mx-auto px-4 py-6 min-h-screen flex flex-col justify-center">
+            <!-- Owl Mascot Header -->
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-emerald-100 border-b-4 border-emerald-300 text-5xl mb-3 shadow-sm animate-float">
+                    🦉
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-800">أهلاً بك في يلا نذاكر!</h1>
+                <p class="text-slate-500 font-bold mt-1 text-sm sm:text-base">اكتب اسمك واختار المواد واللغات اللي عايز تذاكرها بس</p>
+            </div>
+
+            <!-- Step 1: User Name -->
+            <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 shadow-sm mb-4">
+                <label for="onboarding-name" class="block font-extrabold text-slate-700 mb-2 text-base">
+                    1️⃣ اسمك إيه يا بطل؟
+                </label>
+                <input type="text" id="onboarding-name" maxlength="20" placeholder="اكتب اسمك هنا (مثلاً: أحمد)..." 
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 text-lg transition">
+            </div>
+
+            <!-- Step 2: Select Subjects -->
+            <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 shadow-sm mb-5">
+                <div class="flex items-center justify-between mb-3">
+                    <label class="font-extrabold text-slate-700 text-base">
+                        2️⃣ عايز تذاكر إيه؟ (اختار مادة أو أكتر)
+                    </label>
+                    <button type="button" onclick="toggleSelectAllSubjects()" id="select-all-btn" class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl hover:bg-emerald-100 transition">
+                        تحديد الكل
+                    </button>
+                </div>
+                
+                <div id="onboarding-subjects-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                <p id="onboarding-error" class="text-rose-500 font-bold text-xs mt-3 hidden">⚠️ من فضلك اكتب اسمك واختار مادة واحدة على الأقل!</p>
+            </div>
+
+            <!-- Start Button -->
+            <button type="button" onclick="saveOnboarding()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black text-xl py-4 rounded-2xl shadow-md">
+                يلا نبدأ الرحلة 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. TOP NAVIGATION BAR ==================== -->
+    <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand & User Name next to Owl -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-2xl font-black shadow-sm shrink-0">
+                    🦉
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-base sm:text-lg text-emerald-600 leading-none">يلا نذاكر</span>
+                        <span class="text-slate-300 font-bold">|</span>
+                        <span id="header-username" class="font-extrabold text-sm sm:text-base text-slate-800 truncate">يا بطل</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-400 block mt-0.5">من الصفر للأسطورة</span>
+                </div>
+            </div>
+
+            <!-- Stats Pills -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Edit Subjects & Name Button -->
+                <button type="button" onclick="openOnboardingScreen()" title="تعديل الاسم والمواد" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-700 transition">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">المواد</span>
+                </button>
+
+                <!-- Streak -->
+                <div title="سلسلة الأيام المتتالية" class="flex items-center gap-1 bg-orange-50 border border-orange-200 px-2 sm:px-2.5 py-1 rounded-xl font-extrabold text-orange-500 text-xs sm:text-sm">
+                    <span>🔥</span>
+                    <span id="stat-streak">1</span>
+                </div>
+                <!-- Gems -->
+                <div title="الجواهر" class="flex items-center gap-1 bg-sky-50 border border-sky-200 px-2 sm:px-2.5 py-1 rounded-xl font-extrabold text-sky-500 text-xs sm:text-sm">
+                    <span>💎</span>
+                    <span id="stat-gems">100</span>
+                </div>
+                <!-- Hearts -->
+                <button type="button" onclick="openHeartsModal()" title="القلوب المتبقية" class="flex items-center gap-1 bg-rose-50 border border-rose-200 px-2 sm:px-2.5 py-1 rounded-xl font-extrabold text-rose-500 text-xs sm:text-sm hover:bg-rose-100 transition">
+                    <span>❤️</span>
+                    <span id="stat-hearts">5</span>
+                </button>
+                <!-- Sandbox Unlock Toggle -->
+                <button type="button" id="btn-sandbox" onclick="toggleSandbox()" title="فتح كل المراحل فوراً للتجربة" class="bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 px-2 py-1 rounded-xl text-xs font-extrabold transition">
+                    🔓
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 3. SUBJECT SELECTOR BAR ==================== -->
+    <div class="bg-white border-b border-slate-200 py-2.5 px-3 overflow-x-auto">
+        <div class="max-w-5xl mx-auto flex items-center justify-start sm:justify-center gap-2 min-w-max" id="subject-tabs"></div>
+    </div>
+
+    <!-- ==================== 4. MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-24">
+        
+        <!-- VIEW 1: LEARNING PATH (MAP) -->
+        <div id="view-map" class="space-y-8">
+            <div class="bg-gradient-to-l from-emerald-500 to-teal-600 rounded-3xl p-5 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-center sm:text-right">
+                    <div id="rank-icon" class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-4xl shrink-0">
+                        🌱
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-center sm:justify-start gap-2">
+                            <span id="subject-badge-name" class="text-xs font-black bg-black/20 px-2.5 py-0.5 rounded-full font-en">📐 Math</span>
+                            <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full" id="rank-badge">Level 0 - 10</span>
+                        </div>
+                        <h1 id="rank-title" class="text-2xl font-black mt-1">مبتدئ (Rookie)</h1>
+                        <p id="rank-desc" class="text-emerald-100 text-sm font-semibold">ابدأ رحلتك في الأساسيات، التلميحات متاحة لكل سؤال!</p>
+                    </div>
+                </div>
+                <div class="bg-black/15 rounded-2xl px-4 py-2.5 text-center min-w-[130px] shrink-0">
+                    <span class="text-xs text-emerald-100 block font-bold">نقاط الخبرة (XP)</span>
+                    <span id="stat-xp" class="text-2xl font-black text-amber-300">0 XP</span>
+                </div>
+            </div>
+
+            <div id="stages-container" class="flex flex-col items-center space-y-6 py-4"></div>
+        </div>
+
+        <!-- VIEW 2: LEAGUES -->
+        <div id="view-leagues" class="hidden max-w-xl mx-auto space-y-4">
+            <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 text-center shadow-sm">
+                <div class="text-5xl mb-2">🏆</div>
+                <h2 class="text-2xl font-black text-slate-800">دوري الأساطير الأسبوعي</h2>
+                <p class="text-slate-500 text-sm font-semibold mt-1">اجمع نقاط XP أكتر عشان تترقى للدوري الأعلى!</p>
+            </div>
+            <div id="leaderboard-list" class="bg-white rounded-3xl border-2 border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-sm"></div>
+        </div>
+
+        <!-- VIEW 3: SHOP -->
+        <div id="view-shop" class="hidden max-w-xl mx-auto space-y-4">
+            <div class="bg-white rounded-3xl p-6 border-2 border-slate-200 flex items-center justify-between shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">متجر الجوائز</h2>
+                    <p class="text-slate-500 text-sm font-semibold">استبدل جواهرك بقدرات تساعدك في المذاكرة</p>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-200 px-4 py-2 rounded-2xl flex items-center gap-2 font-black text-sky-600 text-lg">
+                    <span>💎</span>
+                    <span id="shop-gems">100</span>
+                </div>
+            </div>
+
+            <div class="grid gap-4">
+                <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-100 flex items-center justify-center text-3xl shrink-0">❤️</div>
+                        <div>
+                            <h3 class="font-extrabold text-lg text-slate-800">تعبئة القلوب بالكامل</h3>
+                            <p class="text-xs text-slate-500 font-semibold">استعد الـ 5 قلوب فوراً لتكملة التحديات</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="buyItem('hearts', 30)" class="btn-3d bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-extrabold px-4 py-2.5 rounded-2xl text-sm shrink-0">
+                        30 💎
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-purple-100 flex items-center justify-center text-3xl shrink-0">🧪</div>
+                        <div>
+                            <h3 class="font-extrabold text-lg text-slate-800">جرعة مضاعفة النقاط (2X XP)</h3>
+                            <p class="text-xs text-slate-500 font-semibold">تضاعف نقاطك في المرحلة القادمة (<span id="potion-status">غير مفعلة</span>)</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="buyItem('potion', 40)" class="btn-3d bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-extrabold px-4 py-2.5 rounded-2xl text-sm shrink-0">
+                        40 💎
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 5. BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 z-30">
+        <div class="max-w-xl mx-auto flex justify-around items-center h-16">
+            <button type="button" onclick="switchTab('map')" id="nav-map" class="flex flex-col items-center justify-center w-full h-full text-emerald-600 font-extrabold text-xs gap-1">
+                <span class="text-xl">🗺️</span>
+                <span>خريطة المذاكرة</span>
+            </button>
+            <button type="button" onclick="switchTab('leagues')" id="nav-leagues" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-600 font-extrabold text-xs gap-1">
+                <span class="text-xl">🏆</span>
+                <span>الدوريات</span>
+            </button>
+            <button type="button" onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-600 font-extrabold text-xs gap-1">
+                <span class="text-xl">🛍️</span>
+                <span>المتجر</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== 6. QUIZ OVERLAY MODAL ==================== -->
+    <div id="quiz-overlay" class="fixed inset-0 bg-white z-50 hidden flex-col">
+        <div class="max-w-3xl w-full mx-auto px-4 h-16 flex items-center gap-4">
+            <button type="button" onclick="exitQuiz()" class="text-slate-400 hover:text-slate-600 text-2xl font-black p-2">✕</button>
+            <div class="flex-1 bg-slate-200 h-4 rounded-full overflow-hidden">
+                <div id="quiz-progress" class="bg-emerald-500 h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="quiz-timer-box" class="hidden items-center gap-1 bg-amber-100 text-amber-800 px-3 py-1 rounded-xl font-black text-sm">
+                <span>⏱️</span>
+                <span id="quiz-timer">15</span>s
+            </div>
+            <div class="flex items-center gap-1 text-rose-500 font-black text-lg">
+                <span>❤️</span>
+                <span id="quiz-hearts">5</span>
+            </div>
+        </div>
+
+        <div class="flex-1 max-w-2xl w-full mx-auto px-4 py-4 flex flex-col justify-center overflow-y-auto">
+            <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="quiz-level-tag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">مبتدئ • Level 1</span>
+                    <span id="quiz-subject-tag" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-en">Math</span>
+                </div>
+                <button type="button" id="btn-hint" onclick="showHint()" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-700 hover:bg-amber-200 transition">
+                    💡 تلميح
+                </button>
+            </div>
+
+            <h2 id="quiz-question" class="text-xl sm:text-2xl font-black text-slate-800 mb-4 leading-relaxed"></h2>
+            <div id="quiz-hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-sm font-bold"></div>
+            <div id="quiz-options" class="space-y-3"></div>
+        </div>
+
+        <div id="quiz-footer" class="border-t-2 border-slate-200 p-4 sm:p-6 bg-white transition-colors">
+            <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="quiz-feedback" class="hidden flex items-center gap-3 w-full sm:w-auto">
+                    <div id="feedback-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black shrink-0">✓</div>
+                    <div>
+                        <h4 id="feedback-title" class="font-black text-lg">إجابة رائعة!</h4>
+                        <p id="feedback-sub" class="text-sm font-bold opacity-90"></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-check" onclick="handleCheckOrNext()" disabled class="btn-3d w-full sm:w-auto sm:min-w-[180px] mr-auto bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black text-lg py-3.5 px-8 rounded-2xl">
+                    تحقق من الإجابة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 7. STAGE COMPLETE MODAL ==================== -->
+    <div id="complete-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-5 shadow-2xl border-2 border-slate-100">
+            <div class="text-6xl animate-bounce">🎉</div>
+            <h2 class="text-2xl font-black text-slate-800">أحسنت يا <span id="complete-username" class="text-emerald-600">بطل</span>!</h2>
+            <p class="text-slate-500 font-bold text-sm">لقد أنهيت المرحلة بنجاح واقتربت خطوة من لقب الأسطورة!</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-amber-50 border-2 border-amber-200 p-3 rounded-2xl">
+                    <span class="text-xs font-extrabold text-amber-700 block">نقاط الخبرة</span>
+                    <span id="earned-xp" class="text-2xl font-black text-amber-500">+20 XP</span>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-200 p-3 rounded-2xl">
+                    <span class="text-xs font-extrabold text-sky-700 block">الجواهر</span>
+                    <span id="earned-gems" class="text-2xl font-black text-sky-500">+10 💎</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeCompleteModal()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black text-lg py-3.5 rounded-2xl">
+                متابعة الرحلة 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 8. OUT OF HEARTS MODAL ==================== -->
+    <div id="hearts-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="text-5xl">💔</div>
+            <h2 class="text-2xl font-black text-slate-800">القلوب لديك: <span id="modal-hearts-count">0</span> / 5</h2>
+            <p class="text-slate-500 font-bold text-sm">يمكنك التدرب مجاناً لاستعادة قلب أو استخدام الجواهر!</p>
+            <div class="space-y-2.5 pt-2">
+                <button type="button" onclick="startPracticeForHeart()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black py-3 rounded-2xl">
+                    💪 تدريب سريع (+1 ❤️ مجاناً)
+                </button>
+                <button type="button" onclick="buyItem('hearts', 30); closeHeartsModal();" class="btn-3d w-full bg-sky-500 hover:bg-sky-600 border-sky-700 text-white font-black py-3 rounded-2xl">
+                    تعبئة القلوب بالكامل (30 💎)
+                </button>
+                <button type="button" onclick="closeHeartsModal()" class="w-full text-slate-400 font-bold py-2 text-sm hover:text-slate-600">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-xl z-50 hidden"></div>
+
+    <script>
+        // --- 1. BUILT-IN WEB AUDIO SOUND EFFECTS (Zero External Dependencies) ---
+        function playSound(type) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                const now = ctx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.setValueAtTime(140, now + 0.12);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'complete') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.3);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                }
+            } catch (e) {}
+        }
+
+        // --- 2. SUBJECTS & TIERS ---
+        const SUBJECTS = [
+            { id: 'math', name: 'Math', isEn: true, icon: '📐' },
+            { id: 'science', name: 'Science', isEn: true, icon: '🔬' },
+            { id: 'english', name: 'English', isEn: true, icon: '🇬🇧' },
+            { id: 'arabic', name: 'عربي', isEn: false, icon: '📖' },
+            { id: 'social', name: 'دراسات', isEn: false, icon: '🌍' },
+            { id: 'spanish', name: 'Spanish', isEn: true, icon: '🇪🇸' },
+            { id: 'japanese', name: 'Japanese', isEn: true, icon: '🇯🇵' },
+            { id: 'german', name: 'German', isEn: true, icon: '🇩🇪' },
+            { id: 'french', name: 'French', isEn: true, icon: '🇫🇷' },
+            { id: 'italian', name: 'Italian', isEn: true, icon: '🇮🇹' },
+            { id: 'chinese', name: 'Chinese', isEn: true, icon: '🇨🇳' }
+        ];
+
+        const TIERS = [
+            {
+                id: 'rookie', name: 'مبتدئ (Rookie)', range: 'Level 0 - 10', icon: '🌱',
+                desc: 'المفاهيم الأساسية • التلميحات متاحة لكل سؤال',
+                levels: [
+                    { lvl: 1, title: 'Level 1: الأساسيات الأولى', xp: 15, gems: 5 },
+                    { lvl: 5, title: 'Level 5: بناء القواعد', xp: 20, gems: 8 },
+                    { lvl: 10, title: 'Level 10: اختبار المبتدئ', xp: 30, gems: 12 }
+                ]
+            },
+            {
+                id: 'challenger', name: 'مجتهد (Challenger)', range: 'Level 11 - 25', icon: '🔥',
+                desc: 'ترتيب الخطوات والجمل • مكافأة السرعة',
+                levels: [
+                    { lvl: 12, title: 'Level 12: ربط الأفكار', xp: 25, gems: 10 },
+                    { lvl: 18, title: 'Level 18: تحدي التركيز', xp: 30, gems: 12 },
+                    { lvl: 25, title: 'Level 25: بوابة الاحتراف', xp: 40, gems: 15 }
+                ]
+            },
+            {
+                id: 'pro', name: 'محترف (Pro)', range: 'Level 26 - 40', icon: '⚡',
+                desc: 'أسئلة مركبة واكتشف الخطأ • دقة عالية',
+                levels: [
+                    { lvl: 28, title: 'Level 28: صائد الأخطاء', xp: 35, gems: 15 },
+                    { lvl: 34, title: 'Level 34: التفكير العميق', xp: 45, gems: 18 },
+                    { lvl: 40, title: 'Level 40: امتحان المحترفين', xp: 55, gems: 22 }
+                ]
+            },
+            {
+                id: 'legend', name: 'أسطورة (Legend)', range: 'Level 41+', icon: '👑',
+                desc: 'تحدي الزمن (15 ثانية) • بدون تلميحات • نقاط 2X XP',
+                levels: [
+                    { lvl: 42, title: 'Level 42: سرعة البرق', xp: 60, gems: 25 },
+                    { lvl: 50, title: 'Level 50: عرش الأساطير', xp: 100, gems: 50 }
+                ]
+            }
+        ];
+
+        // --- 3. QUESTION BANK ---
+        const QUESTION_BANK = {
+            math: {
+                rookie: [
+                    { type: 'mcq', q: 'What is the value of: 3 + 4 × 2 ?', options: ['14', '11', '10', '9'], answer: '11', hint: 'Multiply before adding (PEMDAS).' },
+                    { type: 'mcq', q: 'Which of the following is a prime number?', options: ['9', '15', '17', '21'], answer: '17', hint: 'Only divisible by 1 and itself.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange the steps to solve: 2x + 6 = 14', tokens: ['2x = 14 - 6', '2x = 8', 'x = 8 ÷ 2', 'x = 4'], answer: ['2x = 14 - 6', '2x = 8', 'x = 8 ÷ 2', 'x = 4'], hint: 'Move +6 first, then divide by 2.' },
+                    { type: 'mcq', q: 'If a square has an area of 49 cm², what is its perimeter?', options: ['14 cm', '21 cm', '28 cm', '49 cm'], answer: '28 cm', hint: 'Side = √49 = 7, Perimeter = 7 × 4.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Spot the mistake: (x + 3)² = x² + 9', options: ['Missing middle term 6x', '9 should be 6', 'x² should be 2x', 'No mistake'], answer: 'Missing middle term 6x', hint: '(a + b)² = a² + 2ab + b²' },
+                    { type: 'mcq', q: 'A product costs $200 after a 20% discount. Original price?', options: ['$240', '$250', '$220', '$180'], answer: '$250', hint: '80% of original price = 200.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ Quick Challenge: What is 15% of 300 + √144 ?', options: ['57', '45', '62', '52'], answer: '57', hint: '' },
+                    { type: 'mcq', q: '⚡ If 3ˣ = 81, what is the value of (x + 2)² ?', options: ['16', '25', '36', '49'], answer: '36', hint: '' }
+                ]
+            },
+            science: {
+                rookie: [
+                    { type: 'mcq', q: 'What is the basic structural unit of living organisms?', options: ['Atom', 'Cell', 'Organ', 'Tissue'], answer: 'Cell', hint: 'Every living body is made of millions of them.' },
+                    { type: 'mcq', q: 'What is the chemical formula of water?', options: ['CO₂', 'H₂O', 'NaCl', 'O₂'], answer: 'H₂O', hint: 'Two hydrogen atoms and one oxygen atom.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Order the biological levels from smallest to largest:', tokens: ['Cell', 'Tissue', 'Organ', 'System'], answer: ['Cell', 'Tissue', 'Organ', 'System'], hint: 'Cells group together to form a tissue.' },
+                    { type: 'mcq', q: 'Which organelle is the "powerhouse of the cell"?', options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Cell Wall'], answer: 'Mitochondria', hint: 'Produces energy (ATP).' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Spot the error: Sound waves travel faster in a vacuum than in air.', options: ['Sound cannot travel in a vacuum', 'Air is denser', 'Sound is light', 'No error'], answer: 'Sound cannot travel in a vacuum', hint: 'Sound needs a medium to travel.' },
+                    { type: 'mcq', q: 'If a car speed doubles, its kinetic energy:', options: ['Doubles', 'Quadruples (4x)', 'Stays same', 'Halves'], answer: 'Quadruples (4x)', hint: 'KE = ½ m v²' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ Which planet has the shortest day (fastest rotation)?', options: ['Mercury', 'Earth', 'Jupiter', 'Mars'], answer: 'Jupiter', hint: '' },
+                    { type: 'mcq', q: '⚡ Approximate speed of light in a vacuum?', options: ['300,000 km/s', '150,000 km/s', '3,000 km/s', '30,000 km/s'], answer: '300,000 km/s', hint: '' }
+                ]
+            },
+            english: {
+                rookie: [
+                    { type: 'mcq', q: 'Choose the correct verb: She ___ to school every day.', options: ['go', 'goes', 'going', 'gone'], answer: 'goes', hint: 'Add -es with She/He/It.' },
+                    { type: 'mcq', q: 'What is the antonym of "Ancient"?', options: ['Old', 'Modern', 'Heavy', 'Fast'], answer: 'Modern', hint: 'Ancient means very old.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange the words to form a correct sentence:', tokens: ['I', 'have', 'never', 'been', 'to', 'London'], answer: ['I', 'have', 'never', 'been', 'to', 'London'], hint: 'Start with I have never...' },
+                    { type: 'mcq', q: 'Which word is an adverb?', options: ['Quick', 'Quickly', 'Quickness', 'Quicken'], answer: 'Quickly', hint: 'Ends with -ly.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Spot the mistake: "If I was you, I would study harder."', options: ['"was" should be "were"', '"would" should be "will"', '"harder" is wrong', 'No mistake'], answer: '"was" should be "were"', hint: 'Second conditional uses "were".' },
+                    { type: 'mcq', q: 'Idiom meaning "to study late at night":', options: ['Break a leg', 'Burn the midnight oil', 'Piece of cake', 'Under the weather'], answer: 'Burn the midnight oil', hint: 'Staying up past midnight.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ Synonym of "Ephemeral":', options: ['Eternal', 'Short-lived', 'Massive', 'Mysterious'], answer: 'Short-lived', hint: '' },
+                    { type: 'mcq', q: '⚡ Hardly ___ entered the room when the phone rang.', options: ['he had', 'had he', 'he has', 'did he'], answer: 'had he', hint: '' }
+                ]
+            },
+            arabic: {
+                rookie: [
+                    { type: 'mcq', q: 'ما إعراب كلمة (الطالبُ) في: "نجحَ الطالبُ في الامتحان"؟', options: ['مبتدأ مرفوع', 'فاعل مرفوع', 'مفعول به منصوب', 'خبر مرفوع'], answer: 'فاعل مرفوع', hint: 'اسأل نفسك: من الذي نجح؟' },
+                    { type: 'mcq', q: 'ما جمع كلمة (كتاب)؟', options: ['كاتبون', 'كُتُب', 'مكتبات', 'كتابات'], answer: 'كُتُب', hint: 'جمع تكسير مكون من 3 حروف.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'رتب الكلمات لتكوين جملة اسمية صحيحة:', tokens: ['العلمُ', 'نورٌ', 'يضيءُ', 'العقولَ'], answer: ['العلمُ', 'نورٌ', 'يضيءُ', 'العقولَ'], hint: 'ابدأ بالمبتدأ (العلمُ).' },
+                    { type: 'mcq', q: 'أي كلمة تبدأ بهمزة قطع؟', options: ['استخرج', 'انتصار', 'أحمد', 'المدرسة'], answer: 'أحمد', hint: 'الأسماء همزتها قطع.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'اكتشف الخطأ: "إنَّ المؤمنون صادقون"', options: ['المؤمنون يجب أن تكون المؤمنين', 'صادقون خطأ', 'إنَّ زائدة', 'لا يوجد خطأ'], answer: 'المؤمنون يجب أن تكون المؤمنين', hint: 'إنَّ تنصب اسمها.' },
+                    { type: 'mcq', q: 'نوع الأسلوب في: "ما أجملَ السماءَ!"؟', options: ['شرط', 'تعجب', 'نداء', 'نفي'], answer: 'تعجب', hint: 'على وزن ما أفعل!' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ ما وزن كلمة (استغفار)؟', options: ['استفعال', 'افتعال', 'انفعال', 'استفعل'], answer: 'استفعال', hint: '' },
+                    { type: 'mcq', q: '⚡ من قائل: "أنا الذي نظر الأعمى إلى أدبي"؟', options: ['المتنبي', 'امرؤ القيس', 'أحمد شوقي', 'عنترة'], answer: 'المتنبي', hint: '' }
+                ]
+            },
+            social: {
+                rookie: [
+                    { type: 'mcq', q: 'ما هو أطول نهر في العالم؟', options: ['نهر الأمازون', 'نهر النيل', 'نهر الفرات', 'نهر المسيسيبي'], answer: 'نهر النيل', hint: 'يمر في مصر والسودان.' },
+                    { type: 'mcq', q: 'في أي قارة تقع مصر؟', options: ['آسيا', 'أفريقيا', 'أوروبا', 'أستراليا'], answer: 'أفريقيا', hint: 'الركن الشمالي الشرقي.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'رتب العصور في مصر من الأقدم للأحدث:', tokens: ['الفرعوني', 'البطلمي', 'الروماني', 'الإسلامي'], answer: ['الفرعوني', 'البطلمي', 'الروماني', 'الإسلامي'], hint: 'بناة الأهرامات هم الأقدم.' },
+                    { type: 'mcq', q: 'المضيق الذي يصل بين البحر الأحمر وخليج عدن؟', options: ['جبل طارق', 'باب المندب', 'هرمز', 'البوسفور'], answer: 'باب المندب', hint: 'جنوب البحر الأحمر.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'اكتشف الخطأ: "بنى الملك خفرع الهرم الأكبر"', options: ['الهرم الأكبر بناه الملك خوفو', 'بناه منكاورع', 'يقع في أسوان', 'لا يوجد خطأ'], answer: 'الهرم الأكبر بناه الملك خوفو', hint: 'خفرع صاحب الهرم الأوسط.' },
+                    { type: 'mcq', q: 'سبب تعاقب الفصول الأربعة؟', options: ['دوران الأرض حول نفسها', 'دوران الأرض حول الشمس مع ميل محورها', 'دوران القمر', 'المد والجزر'], answer: 'دوران الأرض حول الشمس مع ميل محورها', hint: 'الدورة السنوية للأرض.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ عام افتتاح قناة السويس للملاحة؟', options: ['1859 م', '1869 م', '1882 م', '1956 م'], answer: '1869 م', hint: '' },
+                    { type: 'mcq', q: '⚡ أكبر دولة في العالم مساحةً؟', options: ['كندا', 'الصين', 'روسيا', 'أمريكا'], answer: 'روسيا', hint: '' }
+                ]
+            },
+            spanish: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Hola, ¿cómo estás?" mean?', options: ['Goodbye', 'Hello, how are you?', 'Thank you', 'Good night'], answer: 'Hello, how are you?', hint: 'Hola = Hello' },
+                    { type: 'mcq', q: 'Spanish word for "Thank you"?', options: ['Por favor', 'Gracias', 'De nada', 'Perdón'], answer: 'Gracias', hint: 'Starts with G.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I drink water" in Spanish:', tokens: ['Yo', 'bebo', 'agua'], answer: ['Yo', 'bebo', 'agua'], hint: 'Yo = I, agua = water' },
+                    { type: 'mcq', q: 'What number is "Cinco"?', options: ['3', '4', '5', '6'], answer: '5', hint: 'Uno, dos, tres, cuatro, cinco...' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Spot the mistake: "La libro es rojo"', options: ['"La" should be "El"', '"rojo" is wrong', '"es" is wrong', 'No mistake'], answer: '"La" should be "El"', hint: 'Libro is masculine.' },
+                    { type: 'mcq', q: 'Verb for permanent traits in Spanish?', options: ['Estar', 'Ser', 'Tener', 'Ir'], answer: 'Ser', hint: 'Soy, eres, es...' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ "Estar en las nubes" means:', options: ['To be daydreaming', 'To be angry', 'To be tired', 'To be rich'], answer: 'To be daydreaming', hint: '' },
+                    { type: 'mcq', q: '⚡ Preterite of "Ir" for "Nosotros":', options: ['Fuimos', 'Vamos', 'Íbamos', 'Iremos'], answer: 'Fuimos', hint: '' }
+                ]
+            },
+            japanese: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Konnichiwa" (こんにちは) mean?', options: ['Good night', 'Hello / Good afternoon', 'Thank you', 'Excuse me'], answer: 'Hello / Good afternoon', hint: 'Famous Japanese greeting.' },
+                    { type: 'mcq', q: 'What does "Arigatou gozaimasu" mean?', options: ['Sorry', 'Thank you very much', 'Goodbye', 'Yes'], answer: 'Thank you very much', hint: 'Expresses gratitude.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I am a student" (Watashi wa gakusei desu):', tokens: ['Watashi', 'wa', 'gakusei', 'desu'], answer: ['Watashi', 'wa', 'gakusei', 'desu'], hint: 'desu goes at the end!' },
+                    { type: 'mcq', q: 'What does "Mizu" (水) mean?', options: ['Fire', 'Water', 'Tree', 'Mountain'], answer: 'Water', hint: 'Essential liquid.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Which particle marks the sentence topic?', options: ['wa (は)', 'o (を)', 'ni (に)', 'de (で)'], answer: 'wa (は)', hint: 'Used after Watashi.' },
+                    { type: 'mcq', q: 'Script used for foreign loanwords?', options: ['Hiragana', 'Katakana', 'Kanji', 'Romaji'], answer: 'Katakana', hint: 'Used for Coffee, Computer...' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ What does Kanji (日本) mean?', options: ['Nihon (Japan)', 'Tokyo', 'Mt. Fuji', 'China'], answer: 'Nihon (Japan)', hint: '' },
+                    { type: 'mcq', q: '⚡ "Itadakimasu" is said before:', options: ['Eating', 'Sleeping', 'Leaving home', 'Studying'], answer: 'Eating', hint: '' }
+                ]
+            },
+            german: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Guten Morgen" mean?', options: ['Good evening', 'Good morning', 'Goodbye', 'Thank you'], answer: 'Good morning', hint: 'Morgen = Morning.' },
+                    { type: 'mcq', q: 'German word for "Please"?', options: ['Danke', 'Bitte', 'Tschüss', 'Ja'], answer: 'Bitte', hint: 'Starts with B.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I drink coffee" in German:', tokens: ['Ich', 'trinke', 'Kaffee'], answer: ['Ich', 'trinke', 'Kaffee'], hint: 'Ich = I, trinke = drink.' },
+                    { type: 'mcq', q: 'Article for "Wasser" (Water)?', options: ['Der', 'Die', 'Das', 'Den'], answer: 'Das', hint: 'Wasser is neuter.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Verb used for stating age in German?', options: ['Haben', 'Sein (bin)', 'Machen', 'Gehen'], answer: 'Sein (bin)', hint: 'Ich bin 20 Jahre alt.' },
+                    { type: 'mcq', q: 'Verb position in German main clauses?', options: ['1st', '2nd position', 'End', 'Anywhere'], answer: '2nd position', hint: 'V2 rule.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ Meaning of "Fernweh"?', options: ['Homesickness', 'Wanderlust (longing to travel)', 'Fear of heights', 'Tiredness'], answer: 'Wanderlust (longing to travel)', hint: '' },
+                    { type: 'mcq', q: '⚡ Case used after preposition "mit"?', options: ['Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'], answer: 'Dativ', hint: '' }
+                ]
+            },
+            french: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Bonjour" mean?', options: ['Good night', 'Hello / Good day', 'Excuse me', 'Bye'], answer: 'Hello / Good day', hint: 'Bon = Good, Jour = Day.' },
+                    { type: 'mcq', q: 'How do you say "Thank you" in French?', options: ['S’il vous plaît', 'Merci', 'Pardon', 'Oui'], answer: 'Merci', hint: 'Starts with M.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I eat an apple" in French:', tokens: ['Je', 'mange', 'une', 'pomme'], answer: ['Je', 'mange', 'une', 'pomme'], hint: 'Je = I, pomme = apple.' },
+                    { type: 'mcq', q: 'What does "Je suis" mean?', options: ['I have', 'I am', 'I go', 'I want'], answer: 'I am', hint: 'Verb Être.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Spot the mistake: "Le maison est grande"', options: ['"Le" should be "La"', '"grande" is wrong', '"est" is wrong', 'No mistake'], answer: '"Le" should be "La"', hint: 'Maison is feminine.' },
+                    { type: 'mcq', q: 'How do you say "80" in French?', options: ['Huitante', 'Quatre-vingts', 'Octante', 'Soixante-vingt'], answer: 'Quatre-vingts', hint: '4 × 20.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ "Avoir le cafard" means:', options: ['To feel down / sad', 'To be hungry', 'To laugh', 'To be lucky'], answer: 'To feel down / sad', hint: '' },
+                    { type: 'mcq', q: '⚡ Auxiliary for "Aller" in Passé Composé?', options: ['Avoir', 'Être', 'Faire', 'Aller'], answer: 'Être', hint: '' }
+                ]
+            },
+            italian: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Ciao" mean?', options: ['Hi / Bye', 'Thank you', 'Please', 'Where?'], answer: 'Hi / Bye', hint: 'Informal greeting.' },
+                    { type: 'mcq', q: 'What does "Grazie mille" mean?', options: ['Good morning', 'Thanks a thousand', 'Excuse me', 'Welcome'], answer: 'Thanks a thousand', hint: 'Mille = 1000.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I speak Italian" in Italian:', tokens: ['Io', 'parlo', 'italiano'], answer: ['Io', 'parlo', 'italiano'], hint: 'Io = I, parlo = speak.' },
+                    { type: 'mcq', q: 'Italian word for "Water"?', options: ['Pane', 'Acqua', 'Latte', 'Vino'], answer: 'Acqua', hint: 'Starts with Acq.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Correct article before "cappuccino"?', options: ['Un', 'Uno', 'Una', 'Gli'], answer: 'Un', hint: 'Un cappuccino.' },
+                    { type: 'mcq', q: 'Plural of "Ragazzo" (boy)?', options: ['Ragazzos', 'Ragazzi', 'Ragazze', 'Ragazza'], answer: 'Ragazzi', hint: '-o changes to -i.' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ "In bocca al lupo!" means:', options: ['Good luck!', 'Watch out!', 'Bon appétit!', 'Be quiet!'], answer: 'Good luck!', hint: '' },
+                    { type: 'mcq', q: '⚡ Reply to "In bocca al lupo"?', options: ['Crepi il lupo!', 'Grazie!', 'Prego!', 'Ciao!'], answer: 'Crepi il lupo!', hint: '' }
+                ]
+            },
+            chinese: {
+                rookie: [
+                    { type: 'mcq', q: 'What does "Nǐ hǎo" (你好) mean?', options: ['Goodbye', 'Hello', 'Thank you', 'Sorry'], answer: 'Hello', hint: 'Literally "You good".' },
+                    { type: 'mcq', q: 'What does "Xièxie" (谢谢) mean?', options: ['Please', 'Thank you', 'Yes', 'No'], answer: 'Thank you', hint: 'Gratitude.' }
+                ],
+                challenger: [
+                    { type: 'order', q: 'Arrange: "I love China" (Wǒ ài Zhōngguó):', tokens: ['Wǒ (我)', 'ài (爱)', 'Zhōngguó (中国)'], answer: ['Wǒ (我)', 'ài (爱)', 'Zhōngguó (中国)'], hint: 'Subject + Verb + Object.' },
+                    { type: 'mcq', q: 'How many main tones in Mandarin?', options: ['2', '4 (+ neutral)', '6', '8'], answer: '4 (+ neutral)', hint: 'Four main pitch contours.' }
+                ],
+                pro: [
+                    { type: 'mcq', q: 'Negation word used before "yǒu" (有)?', options: ['méi (没)', 'bù (不)', 'ma (吗)', 'le (了)'], answer: 'méi (没)', hint: 'méiyǒu = do not have.' },
+                    { type: 'mcq', q: 'Particle for Yes/No questions?', options: ['ma (吗)', 'ne (呢)', 'ba (吧)', 'de (的)'], answer: 'ma (吗)', hint: 'Nǐ hǎo ma?' }
+                ],
+                legend: [
+                    { type: 'mcq', q: '⚡ Meaning of character (水)?', options: ['Fire', 'Water', 'Mountain', 'Sun'], answer: 'Water', hint: '' },
+                    { type: 'mcq', q: '⚡ Meaning of "Mǎmǎhūhū" (马马虎虎)?', options: ['So-so / Mediocre', 'Very fast', 'Wealthy', 'In love'], answer: 'So-so / Mediocre', hint: '' }
+                ]
+            }
+        };
+
+        // --- 4. STATE MANAGEMENT ---
+        let state = {
+            onboarded: false,
+            userName: '',
+            selectedSubjects: ['math', 'science', 'english', 'arabic'],
+            currentSubject: 'math',
+            xp: 0,
+            gems: 100,
+            hearts: 5,
+            streak: 1,
+            doubleXpActive: false,
+            sandboxMode: false,
+            completedLevels: {}
+        };
+
+        SUBJECTS.forEach(s => state.completedLevels[s.id] = []);
+
+        try {
+            const saved = localStorage.getItem('yalla_nezaker_v5');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    state = {
+                        ...state,
+                        ...parsed,
+                        selectedSubjects: Array.isArray(parsed.selectedSubjects) && parsed.selectedSubjects.length > 0
+                            ? parsed.selectedSubjects
+                            : state.selectedSubjects,
+                        completedLevels: parsed.completedLevels && typeof parsed.completedLevels === 'object'
+                            ? { ...state.completedLevels, ...parsed.completedLevels }
+                            : state.completedLevels
+                    };
+                }
+            }
+        } catch (e) {
+            console.warn('Resetting corrupted local storage:', e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('yalla_nezaker_v5', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        // --- 5. ONBOARDING ---
+        let tempSelectedSubjects = [];
+
+        function openOnboardingScreen() {
+            tempSelectedSubjects = [...(state.selectedSubjects || [])];
+            document.getElementById('onboarding-name').value = state.userName || '';
+            document.getElementById('onboarding-error').classList.add('hidden');
+            renderOnboardingSubjects();
+            document.getElementById('onboarding-screen').classList.remove('hidden');
+        }
+
+        function renderOnboardingSubjects() {
+            const grid = document.getElementById('onboarding-subjects-grid');
+            grid.innerHTML = SUBJECTS.map(sub => {
+                const isSelected = tempSelectedSubjects.includes(sub.id);
+                return `
+                    <button type="button" onclick="toggleOnboardingSubject('${sub.id}')"
+                        class="p-3 rounded-2xl border-2 flex items-center gap-2.5 text-right transition ${
+                            isSelected 
+                            ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm' 
+                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                        }">
+                        <span class="text-2xl shrink-0">${sub.icon}</span>
+                        <span class="font-extrabold text-sm truncate ${sub.isEn ? 'font-en' : ''}">${sub.name}</span>
+                        <span class="mr-auto text-xs font-black ${isSelected ? 'text-emerald-600' : 'text-slate-300'}">
+                            ${isSelected ? '✓' : '○'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('select-all-btn').textContent = 
+                tempSelectedSubjects.length === SUBJECTS.length ? 'إلغاء الكل' : 'تحديد الكل';
+        }
+
+        function toggleOnboardingSubject(id) {
+            playSound('click');
+            if (tempSelectedSubjects.includes(id)) {
+                tempSelectedSubjects = tempSelectedSubjects.filter(s => s !== id);
+            } else {
+                tempSelectedSubjects.push(id);
+            }
+            renderOnboardingSubjects();
+        }
+
+        function toggleSelectAllSubjects() {
+            playSound('click');
+            if (tempSelectedSubjects.length === SUBJECTS.length) {
+                tempSelectedSubjects = [];
+            } else {
+                tempSelectedSubjects = SUBJECTS.map(s => s.id);
+            }
+            renderOnboardingSubjects();
+        }
+
+        function saveOnboarding() {
+            const nameInput = document.getElementById('onboarding-name').value.trim();
+            const errorEl = document.getElementById('onboarding-error');
+
+            if (!nameInput || tempSelectedSubjects.length === 0) {
+                errorEl.classList.remove('hidden');
+                playSound('wrong');
+                return;
+            }
+
+            playSound('complete');
+            state.userName = nameInput;
+            state.selectedSubjects = [...tempSelectedSubjects];
+            state.onboarded = true;
+
+            if (!state.selectedSubjects.includes(state.currentSubject)) {
+                state.currentSubject = state.selectedSubjects[0];
+            }
+
+            saveState();
+            document.getElementById('onboarding-screen').classList.add('hidden');
+            updateHeaderUI();
+            renderSubjectTabs();
+            renderPath();
+            showToast(`أهلاً بك يا ${state.userName}! جاهزين للمذاكرة 🦉`);
+        }
+
+        // --- 6. UI RENDERING ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('header-username').textContent = state.userName || 'يا بطل';
+            document.getElementById('stat-streak').textContent = state.streak;
+            document.getElementById('stat-gems').textContent = state.gems;
+            document.getElementById('stat-hearts').textContent = state.hearts;
+            document.getElementById('stat-xp').textContent = `${state.xp} XP`;
+            document.getElementById('shop-gems').textContent = state.gems;
+            document.getElementById('potion-status').textContent = state.doubleXpActive ? 'مفعلة الآن! ⚡' : 'غير مفعلة';
+
+            const sbBtn = document.getElementById('btn-sandbox');
+            if (state.sandboxMode) sbBtn.classList.add('bg-amber-400', 'text-slate-900');
+            else sbBtn.classList.remove('bg-amber-400', 'text-slate-900');
+        }
+
+        function renderSubjectTabs() {
+            const container = document.getElementById('subject-tabs');
+            const userSubs = SUBJECTS.filter(s => state.selectedSubjects.includes(s.id));
+
+            container.innerHTML = userSubs.map(sub => {
+                const active = sub.id === state.currentSubject;
+                return `
+                    <button type="button" onclick="selectSubject('${sub.id}')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm transition border-2 ${
+                            active
+                            ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm'
+                            : 'bg-slate-50 border-transparent text-slate-500 hover:bg-slate-100'
+                        }">
+                        <span class="text-lg">${sub.icon}</span>
+                        <span class="${sub.isEn ? 'font-en' : ''}">${sub.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSubject(subId) {
+            playSound('click');
+            state.currentSubject = subId;
+            saveState();
+            renderSubjectTabs();
+            renderPath();
+        }
+
+        function getAllFlatLevels() {
+            const list = [];
+            TIERS.forEach(tier => {
+                tier.levels.forEach(l => {
+                    list.push({ ...l, tierId: tier.id, tierName: tier.name, tierIcon: tier.icon, tierDesc: tier.desc, tierRange: tier.range });
+                });
+            });
+            return list;
+        }
+
+        function renderPath() {
+            const subObj = SUBJECTS.find(s => s.id === state.currentSubject) || SUBJECTS[0];
+            const completed = state.completedLevels[state.currentSubject] || [];
+            const flatLevels = getAllFlatLevels();
+
+            let activeLevelObj = flatLevels[0];
+            for (let i = 0; i < flatLevels.length; i++) {
+                if (!completed.includes(flatLevels[i].lvl)) {
+                    activeLevelObj = flatLevels[i];
+                    break;
+                }
+                if (i === flatLevels.length - 1) activeLevelObj = flatLevels[i];
+            }
+
+            const badgeEl = document.getElementById('subject-badge-name');
+            badgeEl.textContent = `${subObj.icon} ${subObj.name}`;
+            if (subObj.isEn) badgeEl.classList.add('font-en');
+            else badgeEl.classList.remove('font-en');
+
+            document.getElementById('rank-icon').textContent = activeLevelObj.tierIcon;
+            document.getElementById('rank-badge').textContent = activeLevelObj.tierRange;
+            document.getElementById('rank-title').textContent = activeLevelObj.tierName;
+            document.getElementById('rank-desc').textContent = activeLevelObj.tierDesc;
+
+            const container = document.getElementById('stages-container');
+            let html = '';
+            let globalIndex = 0;
+
+            TIERS.forEach((tier) => {
+                html += `
+                    <div class="w-full max-w-md flex items-center gap-3 pt-4">
+                        <div class="h-0.5 flex-1 bg-slate-200"></div>
+                        <span class="px-4 py-1.5 rounded-full bg-white border-2 border-slate-200 text-xs font-black text-slate-600 shadow-sm">
+                            ${tier.icon} ${tier.name} • ${tier.range}
+                        </span>
+                        <div class="h-0.5 flex-1 bg-slate-200"></div>
+                    </div>
+                `;
+
+                tier.levels.forEach((lvlObj) => {
+                    const isDone = completed.includes(lvlObj.lvl);
+                    const prevDone = globalIndex === 0 || completed.includes(flatLevels[globalIndex - 1].lvl);
+                    const isUnlocked = state.sandboxMode || isDone || prevDone;
+                    const isCurrent = isUnlocked && !isDone;
+
+                    const offsets = ['translate-x-0', 'translate-x-8 sm:translate-x-12', 'translate-x-0', '-translate-x-8 sm:-translate-x-12'];
+                    const offsetClass = offsets[globalIndex % offsets.length];
+
+                    let btnColors = 'bg-slate-200 border-slate-300 text-slate-400';
+                    let nodeIcon = '🔒';
+
+                    if (isDone) {
+                        btnColors = 'bg-amber-400 border-amber-600 text-white';
+                        nodeIcon = '⭐';
+                    } else if (isCurrent) {
+                        btnColors = 'bg-emerald-500 border-emerald-700 text-white animate-float';
+                        nodeIcon = tier.icon;
+                    } else if (state.sandboxMode) {
+                        btnColors = 'bg-sky-500 border-sky-700 text-white';
+                        nodeIcon = tier.icon;
+                    }
+
+                    html += `
+                        <div class="flex flex-col items-center ${offsetClass} transition-transform">
+                            <button type="button" onclick="startStage('${tier.id}', ${lvlObj.lvl}, ${lvlObj.xp}, ${lvlObj.gems}, ${isUnlocked})"
+                                class="btn-3d w-20 h-20 rounded-full flex flex-col items-center justify-center shadow-lg ${btnColors}">
+                                <span class="text-2xl leading-none">${nodeIcon}</span>
+                                <span class="text-[11px] font-black mt-1 font-en">LVL ${lvlObj.lvl}</span>
+                            </button>
+                            <span class="mt-2 text-xs font-extrabold text-slate-700 bg-white px-3 py-1 rounded-xl border border-slate-200 shadow-sm">
+                                ${lvlObj.title}
+                            </span>
+                        </div>
+                    `;
+                    globalIndex++;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleSandbox() {
+            state.sandboxMode = !state.sandboxMode;
+            saveState();
+            updateHeaderUI();
+            renderPath();
+            showToast(state.sandboxMode ? '🔓 وضع التجربة الحرة: كل المراحل مفتوحة!' : '🔒 تم العودة لوضع التدرج الطبيعي');
+        }
+
+        // --- 7. NAVIGATION ---
+        function switchTab(tab) {
+            playSound('click');
+            ['map', 'leagues', 'shop'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-emerald-600');
+                navBtn.classList.add('text-slate-400');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-emerald-600');
+
+            if (tab === 'leagues') renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const displayName = state.userName ? `${state.userName} (أنت)` : 'أنت (البطل)';
+            const players = [
+                { name: 'سارة محمود', xp: 1420, avatar: '👩‍🎓' },
+                { name: 'عمر خالد', xp: 1180, avatar: '🧑‍💻' },
+                { name: displayName, xp: state.xp, avatar: '🦉', isMe: true },
+                { name: 'مريم طارق', xp: 640, avatar: '👩‍🔬' },
+                { name: 'يوسف علي', xp: 310, avatar: '🧑‍🚀' }
+            ].sort((a, b) => b.xp - a.xp);
+
+            document.getElementById('leaderboard-list').innerHTML = players.map((p, idx) => `
+                <div class="flex items-center justify-between px-5 py-4 ${p.isMe ? 'bg-emerald-50/80' : ''}">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 text-center font-black ${idx === 0 ? 'text-amber-500 text-lg' : 'text-slate-400'}">${idx + 1}</span>
+                        <span class="text-2xl">${p.avatar}</span>
+                        <span class="font-extrabold ${p.isMe ? 'text-emerald-700' : 'text-slate-700'}">${p.name}</span>
+                    </div>
+                    <span class="font-black text-sm text-slate-600 bg-slate-100 px-3 py-1 rounded-xl font-en">${p.xp} XP</span>
+                </div>
+            `).join('');
+        }
+
+        // --- 8. SHOP & HEARTS ---
+        function buyItem(item, cost) {
+            if (state.gems < cost) {
+                showToast('💎 جواهرك غير كافية! أكمل مراحل لجمع الجواهر');
+                playSound('wrong');
+                return;
+            }
+            if (item === 'hearts' && state.hearts >= 5) {
+                showToast('❤️ قلوبك ممتلئة بالفعل!');
+                return;
+            }
+            state.gems -= cost;
+            if (item === 'hearts') {
+                state.hearts = 5;
+                showToast('❤️ تم تعبئة جميع القلوب!');
+            } else if (item === 'potion') {
+                state.doubleXpActive = true;
+                showToast('🧪 تم تفعيل مضاعفة النقاط للمرحلة القادمة!');
+            }
+            playSound('complete');
+            saveState();
+            updateHeaderUI();
+        }
+
+        function openHeartsModal() {
+            document.getElementById('modal-hearts-count').textContent = state.hearts;
+            document.getElementById('hearts-modal').classList.remove('hidden');
+            document.getElementById('hearts-modal').classList.add('flex');
+        }
+
+        function closeHeartsModal() {
+            document.getElementById('hearts-modal').classList.add('hidden');
+            document.getElementById('hearts-modal').classList.remove('flex');
+        }
+
+        // --- 9. QUIZ ENGINE ---
+        let activeQuiz = {
+            tierId: 'rookie', lvl: 1, xpReward: 15, gemsReward: 5,
+            isPractice: false, questions: [], currentIndex: 0,
+            selectedAnswer: null, orderedTokens: [], checked: false,
+            timerInterval: null, timeLeft: 15
+        };
+
+        function startStage(tierId, lvl, xpReward, gemsReward, isUnlocked) {
+            if (!isUnlocked) {
+                showToast('🔒 أكمل المرحلة السابقة أولاً أو اضغط على 🔓 لفتح الكل');
+                playSound('wrong');
+                return;
+            }
+            if (state.hearts <= 0) {
+                openHeartsModal();
+                return;
+            }
+
+            playSound('click');
+            const subBank = QUESTION_BANK[state.currentSubject] || QUESTION_BANK.math;
+            const pool = subBank[tierId] || subBank.rookie;
+            const questions = [...pool].sort(() => Math.random() - 0.5);
+
+            activeQuiz = {
+                tierId, lvl, xpReward, gemsReward, isPractice: false,
+                questions, currentIndex: 0, selectedAnswer: null,
+                orderedTokens: [], checked: false, timerInterval: null, timeLeft: 15
+            };
+            openQuizUI();
+        }
+
+        function startPracticeForHeart() {
+            closeHeartsModal();
+            const subBank = QUESTION_BANK[state.currentSubject] || QUESTION_BANK.math;
+            activeQuiz = {
+                tierId: 'rookie', lvl: 0, xpReward: 5, gemsReward: 0, isPractice: true,
+                questions: [subBank.rookie[0], subBank.rookie[1]],
+                currentIndex: 0, selectedAnswer: null, orderedTokens: [], checked: false,
+                timerInterval: null, timeLeft: 15
+            };
+            openQuizUI();
+        }
+
+        function openQuizUI() {
+            document.getElementById('quiz-overlay').classList.remove('hidden');
+            document.getElementById('quiz-overlay').classList.add('flex');
+            renderQuestion();
+        }
+
+        function exitQuiz() {
+            clearInterval(activeQuiz.timerInterval);
+            document.getElementById('quiz-overlay').classList.add('hidden');
+            document.getElementById('quiz-overlay').classList.remove('flex');
+        }
+
+        function renderQuestion() {
+            clearInterval(activeQuiz.timerInterval);
+            const qObj = activeQuiz.questions[activeQuiz.currentIndex];
+            const total = activeQuiz.questions.length;
+            const subObj = SUBJECTS.find(s => s.id === state.currentSubject) || SUBJECTS[0];
+
+            activeQuiz.selectedAnswer = null;
+            activeQuiz.orderedTokens = [];
+            activeQuiz.checked = false;
+
+            document.getElementById('quiz-progress').style.width = `${(activeQuiz.currentIndex / total) * 100}%`;
+            document.getElementById('quiz-hearts').textContent = state.hearts;
+
+            const tierObj = TIERS.find(t => t.id === activeQuiz.tierId);
+            document.getElementById('quiz-level-tag').textContent = activeQuiz.isPractice
+                ? '💪 تدريب استعادة القلوب'
+                : `${tierObj.icon} ${tierObj.name} • Level ${activeQuiz.lvl}`;
+
+            const qSubTag = document.getElementById('quiz-subject-tag');
+            qSubTag.textContent = `${subObj.icon} ${subObj.name}`;
+            if (subObj.isEn) qSubTag.classList.add('font-en');
+            else qSubTag.classList.remove('font-en');
+
+            const hintBtn = document.getElementById('btn-hint');
+            const hintBox = document.getElementById('quiz-hint-box');
+            hintBox.classList.add('hidden');
+            if (activeQuiz.tierId === 'legend' || !qObj.hint) hintBtn.classList.add('hidden');
+            else hintBtn.classList.remove('hidden');
+
+            const timerBox = document.getElementById('quiz-timer-box');
+            if (activeQuiz.tierId === 'legend') {
+                timerBox.classList.remove('hidden');
+                timerBox.classList.add('flex');
+                activeQuiz.timeLeft = 15;
+                document.getElementById('quiz-timer').textContent = activeQuiz.timeLeft;
+                activeQuiz.timerInterval = setInterval(() => {
+                    activeQuiz.timeLeft--;
+                    document.getElementById('quiz-timer').textContent = activeQuiz.timeLeft;
+                    if (activeQuiz.timeLeft <= 0) {
+                        clearInterval(activeQuiz.timerInterval);
+                        evaluateAnswer(false, 'انتهى الوقت! ⏱️');
+                    }
+                }, 1000);
+            } else {
+                timerBox.classList.add('hidden');
+                timerBox.classList.remove('flex');
+            }
+
+            const qEl = document.getElementById('quiz-question');
+            qEl.textContent = qObj.q;
+            if (subObj.isEn) {
+                qEl.classList.add('font-en');
+                qEl.setAttribute('dir', 'ltr');
+            } else {
+                qEl.classList.remove('font-en');
+                qEl.setAttribute('dir', 'rtl');
+            }
+
+            document.getElementById('quiz-footer').className = 'border-t-2 border-slate-200 p-4 sm:p-6 bg-white transition-colors';
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            const checkBtn = document.getElementById('btn-check');
+            checkBtn.textContent = 'تحقق من الإجابة';
+            checkBtn.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] mr-auto bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black text-lg py-3.5 px-8 rounded-2xl';
+            checkBtn.disabled = true;
+
+            const optContainer = document.getElementById('quiz-options');
+            const dirAttr = subObj.isEn ? 'dir="ltr"' : 'dir="rtl"';
+            const enFontClass = subObj.isEn ? 'font-en' : '';
+
+            if (qObj.type === 'mcq') {
+                optContainer.innerHTML = qObj.options.map((opt, i) => `
+                    <button type="button" onclick="selectMCQ(this, '${opt.replace(/'/g, "\\'")}')" ${dirAttr}
+                        class="mcq-btn btn-3d w-full text-start p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-extrabold text-slate-700 text-base sm:text-lg flex items-center justify-between gap-3 ${enFontClass}">
+                        <span>${opt}</span>
+                        <span class="w-7 h-7 rounded-lg border-2 border-slate-200 flex items-center justify-center text-xs text-slate-400 font-en shrink-0">${i + 1}</span>
+                    </button>
+                `).join('');
+            } else if (qObj.type === 'order') {
+                const shuffled = [...qObj.tokens].sort(() => Math.random() - 0.5);
+                optContainer.innerHTML = `
+                    <div id="order-answer-box" ${dirAttr} class="min-h-[68px] p-3 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-wrap gap-2 items-center ${enFontClass}">
+                        <span class="text-slate-400 text-sm font-bold">اضغط على البطاقات بالأسفل لترتيبها هنا...</span>
+                    </div>
+                    <div id="order-bank-box" ${dirAttr} class="pt-4 flex flex-wrap gap-2.5 justify-center ${enFontClass}">
+                        ${shuffled.map((tok, idx) => `
+                            <button type="button" id="tok-${idx}" onclick="toggleToken(${idx}, '${tok.replace(/'/g, "\\'")}')"
+                                class="btn-3d px-4 py-2.5 rounded-2xl bg-white border-2 border-slate-300 font-extrabold text-slate-700 text-sm sm:text-base shadow-sm">
+                                ${tok}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function showHint() {
+            const qObj = activeQuiz.questions[activeQuiz.currentIndex];
+            const hintBox = document.getElementById('quiz-hint-box');
+            const subObj = SUBJECTS.find(s => s.id === state.currentSubject) || SUBJECTS[0];
+            hintBox.textContent = `💡 ${qObj.hint}`;
+            hintBox.setAttribute('dir', subObj.isEn ? 'ltr' : 'rtl');
+            hintBox.classList.remove('hidden');
+            playSound('click');
+        }
+
+        function selectMCQ(btnEl, val) {
+            if (activeQuiz.checked) return;
+            playSound('click');
+            activeQuiz.selectedAnswer = val;
+            document.querySelectorAll('.mcq-btn').forEach(b => {
+                b.classList.remove('border-sky-500', 'bg-sky-50', 'text-sky-700');
+                b.classList.add('border-slate-200', 'bg-white');
+            });
+            btnEl.classList.remove('border-slate-200', 'bg-white');
+            btnEl.classList.add('border-sky-500', 'bg-sky-50', 'text-sky-700');
+            document.getElementById('btn-check').disabled = false;
+        }
+
+        function toggleToken(idx, val) {
+            if (activeQuiz.checked) return;
+            playSound('click');
+            const btn = document.getElementById(`tok-${idx}`);
+            const existingIndex = activeQuiz.orderedTokens.findIndex(t => t.idx === idx);
+
+            if (existingIndex > -1) {
+                activeQuiz.orderedTokens.splice(existingIndex, 1);
+                btn.classList.remove('opacity-30', 'pointer-events-none');
+            } else {
+                activeQuiz.orderedTokens.push({ idx, val });
+                btn.classList.add('opacity-30', 'pointer-events-none');
+            }
+            const box = document.getElementById('order-answer-box');
+            if (activeQuiz.orderedTokens.length === 0) {
+                box.innerHTML = `<span class="text-slate-400 text-sm font-bold">اضغط على البطاقات بالأسفل لترتيبها هنا...</span>`;
+                document.getElementById('btn-check').disabled = true;
+            } else {
+                box.innerHTML = activeQuiz.orderedTokens.map(item => `
+                    <button type="button" onclick="toggleToken(${item.idx}, '${item.val.replace(/'/g, "\\'")}')"
+                        class="btn-3d px-3.5 py-2 rounded-xl bg-sky-500 border-sky-700 text-white font-extrabold text-sm">
+                        ${item.val}
+                    </button>
+                `).join('');
+                document.getElementById('btn-check').disabled = false;
+            }
+        }
+
+        function handleCheckOrNext() {
+            if (!activeQuiz.checked) {
+                clearInterval(activeQuiz.timerInterval);
+                const qObj = activeQuiz.questions[activeQuiz.currentIndex];
+                let isCorrect = false;
+                let correctDisplay = '';
+
+                if (qObj.type === 'mcq') {
+                    isCorrect = activeQuiz.selectedAnswer === qObj.answer;
+                    correctDisplay = qObj.answer;
+                } else if (qObj.type === 'order') {
+                    const userArr = activeQuiz.orderedTokens.map(t => t.val);
+                    isCorrect = JSON.stringify(userArr) === JSON.stringify(qObj.answer);
+                    correctDisplay = qObj.answer.join('  ←  ');
+                }
+                evaluateAnswer(isCorrect, correctDisplay);
+            } else {
+                activeQuiz.currentIndex++;
+                if (activeQuiz.currentIndex < activeQuiz.questions.length) {
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }
+        }
+
+        function evaluateAnswer(isCorrect, correctDisplay) {
+            activeQuiz.checked = true;
+            const footer = document.getElementById('quiz-footer');
+            const feedback = document.getElementById('quiz-feedback');
+            const fIcon = document.getElementById('feedback-icon');
+            const fTitle = document.getElementById('feedback-title');
+            const fSub = document.getElementById('feedback-sub');
+            const checkBtn = document.getElementById('btn-check');
+
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                footer.className = 'border-t-2 border-emerald-300 p-4 sm:p-6 bg-emerald-100 transition-colors';
+                fIcon.className = 'w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl font-black shrink-0';
+                fIcon.textContent = '✓';
+                fTitle.className = 'font-black text-lg text-emerald-800';
+                fTitle.textContent = 'إجابة ممتازة! استمر 🔥';
+                fSub.className = 'text-sm font-bold text-emerald-700';
+                fSub.textContent = '+5 XP';
+                checkBtn.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] mr-auto bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white font-black text-lg py-3.5 px-8 rounded-2xl';
+                checkBtn.textContent = 'التالي';
+            } else {
+                playSound('wrong');
+                if (!activeQuiz.isPractice && state.hearts > 0) {
+                    state.hearts--;
+                    saveState();
+                    updateHeaderUI();
+                    document.getElementById('quiz-hearts').textContent = state.hearts;
+                }
+
+                footer.className = 'border-t-2 border-rose-300 p-4 sm:p-6 bg-rose-100 transition-colors animate-shake';
+                fIcon.className = 'w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl font-black shrink-0';
+                fIcon.textContent = '✕';
+                fTitle.className = 'font-black text-lg text-rose-800';
+                fTitle.textContent = 'إجابة غير صحيحة!';
+                fSub.className = 'text-sm font-bold text-rose-700 font-en';
+                fSub.textContent = `Correct: ${correctDisplay}`;
+                checkBtn.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] mr-auto bg-rose-500 hover:bg-rose-600 border-rose-700 text-white font-black text-lg py-3.5 px-8 rounded-2xl';
+                checkBtn.textContent = state.hearts <= 0 && !activeQuiz.isPractice ? 'انتهت القلوب 💔' : 'فهمت، التالي';
+
+                if (state.hearts <= 0 && !activeQuiz.isPractice) {
+                    setTimeout(() => {
+                        exitQuiz();
+                        openHeartsModal();
+                    }, 1400);
+                }
+            }
+        }
+
+        function finishQuiz() {
+            exitQuiz();
+            playSound('complete');
+
+            if (activeQuiz.isPractice) {
+                state.hearts = Math.min(5, state.hearts + 1);
+                state.xp += 5;
+                saveState();
+                updateHeaderUI();
+                showToast('❤️ رائع! استعدت قلباً جديداً (+1 ❤️)');
+                return;
+            }
+
+            let multiplier = 1;
+            if (activeQuiz.tierId === 'legend') multiplier *= 2;
+            if (state.doubleXpActive) {
+                multiplier *= 2;
+                state.doubleXpActive = false;
+            }
+
+            const totalXp = activeQuiz.xpReward * multiplier;
+            const totalGems = activeQuiz.gemsReward;
+
+            state.xp += totalXp;
+            state.gems += totalGems;
+
+            if (!state.completedLevels[state.currentSubject]) {
+                state.completedLevels[state.currentSubject] = [];
+            }
+            if (!state.completedLevels[state.currentSubject].includes(activeQuiz.lvl)) {
+                state.completedLevels[state.currentSubject].push(activeQuiz.lvl);
+            }
+
+            saveState();
+            updateHeaderUI();
+            renderPath();
+
+            document.getElementById('complete-username').textContent = state.userName || 'بطل';
+            document.getElementById('earned-xp').textContent = `+${totalXp} XP`;
+            document.getElementById('earned-gems').textContent = `+${totalGems} 💎`;
+            document.getElementById('complete-modal').classList.remove('hidden');
+            document.getElementById('complete-modal').classList.add('flex');
+        }
+
+        function closeCompleteModal() {
+            document.getElementById('complete-modal').classList.add('hidden');
+            document.getElementById('complete-modal').classList.remove('flex');
+        }
+
+        // --- 10. INSTANT INITIALIZATION ---
+        (function initApp() {
+            try {
+                updateHeaderUI();
+                renderSubjectTabs();
+                renderPath();
+                if (!state.onboarded) {
+                    openOnboardingScreen();
+                } else {
+                    document.getElementById('onboarding-screen').classList.add('hidden');
+                }
+            } catch (err) {
+                document.body.innerHTML = `
+                    <div dir="rtl" class="min-h-screen flex items-center justify-center p-6 bg-slate-50 text-center">
+                        <div class="bg-white p-6 rounded-3xl border-2 border-slate-200 max-w-md w-full space-y-4 shadow-sm">
+                            <div class="text-5xl">🦉</div>
+                            <h2 class="text-xl font-black text-slate-800">حصلت مشكلة بسيطة في التحميل</h2>
+                            <p class="text-sm font-bold text-slate-500">اضغط على الزرار لإعادة ضبط التطبيق وتشغيله من جديد.</p>
+                            <button type="button" onclick="localStorage.clear(); location.reload();" class="w-full bg-emerald-500 text-white font-black py-3 rounded-2xl">
+                                إعادة تشغيل التطبيق 🔄
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        })();
+    </script>
+</body>
+</html>
